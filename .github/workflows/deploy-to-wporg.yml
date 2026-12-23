@@ -52,6 +52,12 @@ jobs:
           stage="${RUNNER_TEMP}/plugin-stage"
           assets_stage="${RUNNER_TEMP}/assets-stage"
           mkdir -p "$stage"
+          # A plugin can list more paths to leave out in a .distignore at its root (one rsync pattern per line,
+          # "/tests" for the top-level folder only). Without one, the upload is unchanged.
+          distignore=()
+          if [ -f "${PLUGIN_ROOT}/.distignore" ]; then
+            distignore=(--exclude='.distignore' --exclude-from="${PLUGIN_ROOT}/.distignore")
+          fi
           rsync -a \
             --exclude='.git' \
             --exclude='.github' \
@@ -60,6 +66,7 @@ jobs:
             --exclude='node_modules' \
             --exclude='.devops-templates' \
             --exclude="${ASSETS_DIR}" \
+            "${distignore[@]}" \
             "${PLUGIN_ROOT}/" "$stage/"
           echo "stage=$stage" >> "$GITHUB_OUTPUT"
           if [ -d "${ASSETS_DIR}" ]; then

@@ -179,7 +179,7 @@ That's it. Don't tag the release yourself — the pipeline does it.
 The `release.yml` workflow on `main` fires automatically and:
 
 1. Re-runs the validator (same checks as the PR).
-2. Stages the plugin files (excludes `.git`, `.github`, `.gitignore`, `node_modules`, etc.).
+2. Stages the plugin files (excludes `.git`, `.github`, `.gitignore`, `node_modules`, etc.). To keep more out of the upload, such as `tests/` or `docs/`, list them in a `.distignore` at the plugin root, one rsync pattern per line (`/tests` means the top-level folder only). The `.distignore` itself is never uploaded.
 3. Pushes the contents to WP.org SVN `trunk/`.
 4. Copies trunk to WP.org SVN `tags/<version>/`.
 5. If you have a `.wordpress-org/` directory with banner/icon/screenshots, pushes those under SVN `/assets/`.
